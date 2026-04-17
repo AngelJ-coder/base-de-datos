@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Interactivo: El Incidente Cambridge Analytica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Inter:wght@400;700&display=swap');
+        
+        body, html {
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Elimina el scroll */
+            background-color: #020617;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 0.75rem;
+        }
+
+        /* Estilos de los Sliders */
+        input[type=range] {
+            height: 4px;
+            -webkit-appearance: none;
+            background: #1e293b;
+            border-radius: 5px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #38bdf8;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        /* Animación de red de ataque */
+        .attack-node {
+            animation: ping-slow 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes ping-slow {
+            75%, 100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .profile-active {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.1);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+    </style>
+</head>
+<body class="p-4 grid grid-cols-12 grid-rows-6 gap-4">
+
+    <!-- HEADER -->
+    <header class="col-span-12 row-span-1 glass-panel flex items-center justify-between px-6 border-b-2 border-blue-500/50">
+        <div>
+            <h1 class="text-xl font-bold tracking-tight text-blue-400 flex items-center gap-3">
+                <i class="fas fa-microchip"></i> 
+                CAMBRIDGE ANALYTICA: INFRAESTRUCTURA DE DATOS
+            </h1>
+            <p class="text-[10px] text-slate-500 uppercase tracking-widest mono">Análisis Basado en Algoritmos OCEAN & Big Data</p>
+        </div>
+        <div class="flex gap-4 items-center">
+            <div class="flex items-center gap-2 text-xs text-red-400 animate-pulse">
+                <i class="fas fa-circle"></i> VULNERABILIDAD API DETECTADA
+            </div>
+            <div class="h-8 w-[1px] bg-slate-700"></div>
+            <span class="text-xs mono text-slate-400">STATUS: Cosecha Activa</span>
+        </div>
+    </header>
+
+    <!-- PANEL IZQUIERDO: TEST DE PERSONALIDAD OCEAN -->
+    <aside class="col-span-12 md:col-span-4 row-span-5 glass-panel p-4 flex flex-col justify-between overflow-y-auto">
+        <div>
+            <h2 class="text-sm font-bold mb-4 flex items-center gap-2 text-blue-300 uppercase">
+                <i class="fas fa-brain"></i> Perfilador de Personalidad
+            </h2>
+            <p class="text-[11px] text-slate-400 mb-6 italic">Ajusta los rasgos para determinar el perfil psicológico y el anuncio dirigido.</p>
+            
+            <div class="space-y-6">
+                <!-- OCEAN SLIDERS -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-[11px]"><span class="text-blue-200">Apertura</span><span id="val-o" class="mono text-blue-400">50%</span></div>
+                    <input type="range" id="o" min="0" max="100" value="50" class="w-full">
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-[11px]"><span class="text-green-200">Escrupulosidad</span><span id="val-c" class="mono text-green-400">50%</span></div>
+                    <input type="range" id="c" min="0" max="100" value="50" class="w-full">
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-[11px]"><span class="text-yellow-200">Extraversión</span><span id="val-e" class="mono text-yellow-400">50%</span></div>
+                    <input type="range" id="e" min="0" max="100" value="50" class="w-full">
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-[11px]"><span class="text-purple-200">Amabilidad</span><span id="val-a" class="mono text-purple-400">50%</span></div>
+                    <input type="range" id="a" min="0" max="100" value="50" class="w-full">
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-[11px]"><span class="text-red-200">Inestabilidad</span><span id="val-n" class="mono text-red-400">50%</span></div>
+                    <input type="range" id="n" min="0" max="100" value="50" class="w-full">
+                </div>
+            </div>
+        </div>
+
+        <!-- PERFIL RESULTANTE -->
+        <div id="perfil-card" class="mt-6 p-4 rounded-lg border border-slate-700 bg-slate-900/50 transition-all duration-500">
+            <h3 class="text-xs font-bold text-blue-400 uppercase mb-2">Perfil Detectado: <span id="perfil-nombre">Neutral</span></h3>
+            <div id="anuncio-box" class="p-3 bg-black/40 rounded border border-blue-500/30 text-[11px] leading-tight">
+                Esperando datos de interacción...
+            </div>
+            <p class="text-[9px] mt-2 text-slate-500">El algoritmo te conoce mejor que tu pareja con 300 Likes.</p>
+        </div>
+    </aside>
+
+    <!-- PANEL CENTRAL: PROPAGACIÓN DE ATAQUE -->
+    <main class="col-span-12 md:col-span-5 row-span-5 glass-panel p-4 flex flex-col">
+        <h2 class="text-sm font-bold mb-4 flex items-center gap-2 text-red-400 uppercase">
+            <i class="fas fa-project-diagram"></i> Mapa de Infección de Datos (API v1.0)
+        </h2>
+        
+        <div class="relative flex-grow border border-slate-800 rounded bg-[#030712] overflow-hidden" id="attack-map">
+            <!-- Central Node -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+                <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center border-4 border-blue-400/30 shadow-[0_0_20px_rgba(59,130,246,0.5)]">
+                    <i class="fab fa-facebook-f text-white text-xl"></i>
+                </div>
+                <div class="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] font-bold text-blue-400 uppercase tracking-tighter">
+                    App: "ThisIsYourDigitalLife"
+                </div>
+            </div>
+            <!-- Los nodos de "amigos" se generan por JS -->
+            <canvas id="connections" class="absolute inset-0 z-10"></canvas>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-4">
+            <div class="p-3 bg-slate-900/80 rounded border border-red-900/30 text-center">
+                <span class="block text-[10px] text-slate-500 uppercase">Usuarios Directos</span>
+                <span class="text-xl font-bold text-red-400 mono">270,000</span>
+            </div>
+            <div class="p-3 bg-slate-900/80 rounded border border-red-900/30 text-center">
+                <span class="block text-[10px] text-slate-500 uppercase">Cosecha Total (Amigos)</span>
+                <span class="text-xl font-bold text-red-500 mono" id="total-harvest">87M</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- PANEL DERECHO: POLÍTICAS Y SEGURIDAD -->
+    <aside class="col-span-12 md:col-span-3 row-span-5 glass-panel p-4 flex flex-col gap-4 overflow-y-auto">
+        <h2 class="text-sm font-bold flex items-center gap-2 text-yellow-400 uppercase">
+            <i class="fas fa-shield-halved"></i> Políticas & Consecuencias
+        </h2>
+
+        <!-- Facebook Policy Section -->
+        <div class="space-y-3">
+            <h3 class="text-[11px] font-bold text-slate-400 uppercase border-b border-slate-800 pb-1">Fallo de Seguridad</h3>
+            <div class="p-3 bg-red-900/10 border border-red-500/20 rounded text-[11px] text-slate-300">
+                <strong class="text-red-400 block mb-1">API de Amigos (Legacy)</strong>
+                Permitía a los desarrolladores extraer datos de amigos sin su consentimiento directo.
+            </div>
+            <div class="p-3 bg-yellow-900/10 border border-yellow-500/20 rounded text-[11px] text-slate-300">
+                <strong class="text-yellow-400 block mb-1">Detección Tardía</strong>
+                Facebook detectó la fuga en 2015, pero el "suceso" se hizo público hasta 2018.
+            </div>
+        </div>
+
+        <!-- Global Policy Impact -->
+        <div class="space-y-3 mt-2">
+            <h3 class="text-[11px] font-bold text-slate-400 uppercase border-b border-slate-800 pb-1">Impacto Legislativo</h3>
+            <ul class="text-[10px] space-y-2">
+                <li class="flex items-start gap-2">
+                    <i class="fas fa-check-circle text-green-500 mt-0.5"></i>
+                    <span><strong>GDPR (Europa):</strong> Implementación de controles de privacidad más estrictos.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="fas fa-check-circle text-green-500 mt-0.5"></i>
+                    <span><strong>California Consumer Act:</strong> Leyes de protección similares en EE.UU.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="fas fa-check-circle text-green-500 mt-0.5"></i>
+                    <span><strong>Multa FTC:</strong> 5 mil millones de dólares a Facebook.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Quote -->
+        <div class="mt-auto p-4 bg-black/40 rounded italic text-[10px] text-slate-500 border-l-2 border-slate-700">
+            "La privacidad ya no es una norma social."
+            <span class="block text-right mt-1 font-bold">— M. Zuckerberg</span>
+        </div>
+    </aside>
+
+    <script>
+        // Lógica del Perfilador OCEAN
+        const sliders = ['o', 'c', 'e', 'a', 'n'];
+        const values = { o: 50, c: 50, e: 50, a: 50, n: 50 };
+
+        const perfiles = [
+            { 
+                nombre: "La Aventurera", 
+                cond: (v) => v.o > 60 && v.n > 50,
+                desc: "Mensaje Político: 'La libertad debe protegerse ante amenazas externas'. Enfoque en impulsividad y cambio radical."
+            },
+            { 
+                nombre: "El Protector", 
+                cond: (v) => v.a > 60 && v.e > 50,
+                desc: "Mensaje Político: 'Las armas son esenciales para cuidar a los demás'. Enfoque en solidaridad y protección del círculo cercano."
+            },
+            { 
+                nombre: "La Ejecutiva", 
+                cond: (v) => v.c > 60 && v.o > 50,
+                desc: "Mensaje Político: 'Plan para proteger a tu familia y tu futuro'. Enfoque racional, orden y estabilidad económica."
+            },
+            {
+                nombre: "Neutral / Indeterminado",
+                cond: () => true,
+                desc: "Recopilando más Likes para definir micro-targeting específico..."
+            }
+        ];
+
+        function updateProfile() {
+            sliders.forEach(s => {
+                const val = document.getElementById(s).value;
+                values[s] = parseInt(val);
+                document.getElementById(`val-${s}`).innerText = val + '%';
+            });
+
+            const match = perfiles.find(p => p.cond(values)) || perfiles[perfiles.length - 1];
+            document.getElementById('perfil-nombre').innerText = match.nombre;
+            document.getElementById('anuncio-box').innerText = match.desc;
+            
+            const card = document.getElementById('perfil-card');
+            card.className = "mt-6 p-4 rounded-lg border transition-all duration-500 " + 
+                            (match.nombre !== "Neutral / Indeterminado" ? "profile-active" : "border-slate-700 bg-slate-900/50");
+        }
+
+        sliders.forEach(s => document.getElementById(s).addEventListener('input', updateProfile));
+
+        // Simulación de Red de Ataque (Canvas)
+        const canvas = document.getElementById('connections');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('attack-map');
+        
+        function resizeCanvas() {
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        const nodes = [];
+        const numNodes = 40;
+
+        function createNodes() {
+            for(let i=0; i<numNodes; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const radius = 50 + Math.random() * 150;
+                nodes.push({
+                    x: canvas.width/2 + Math.cos(angle) * radius,
+                    y: canvas.height/2 + Math.sin(angle) * radius,
+                    size: 2 + Math.random() * 4,
+                    speed: 0.1 + Math.random() * 0.3,
+                    angle: angle,
+                    dist: radius
+                });
+            }
+        }
+
+        function drawNetwork() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            nodes.forEach(n => {
+                // Dibujar conexión
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(n.x, n.y);
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.15)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Dibujar nodo amigo
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.size, 0, Math.PI * 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fill();
+
+                // Movimiento orbital leve
+                n.angle += 0.002;
+                n.x = centerX + Math.cos(n.angle) * n.dist;
+                n.y = centerY + Math.sin(n.angle) * n.dist;
+            });
+
+            requestAnimationFrame(drawNetwork);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        createNodes();
+        drawNetwork();
+        updateProfile();
+    </script>
+</body>
+</html>
